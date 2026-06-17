@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShreyashRanksLive</title>
+    <style>
+        :root {
+            --bg: #121212;
+            --surface: #1e1e1e;
+            --primary: #bb86fc;
+            --text: #ffffff;
+            --text-secondary: #b3b3b3;
+            --danger: #cf6679;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        header {
+            text-align: center;
+            padding: 2rem;
+            background: linear-gradient(180deg, rgba(30,30,30,1) 0%, rgba(18,18,18,1) 100%);
+            border-bottom: 1px solid #333;
+        }
+        header h1 {
+            margin: 0;
+            color: var(--primary);
+            font-size: 2.5rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        main {
+            flex: 1;
+            padding: 2rem;
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .category {
+            background: var(--surface);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        .category h2 {
+            margin-top: 0;
+            border-bottom: 2px solid #333;
+            padding-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .ranking-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .ranking-item {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem;
+            border-bottom: 1px solid #333;
+            transition: background 0.2s;
+        }
+        .ranking-item:hover {
+            background: rgba(255,255,255,0.05);
+        }
+        .ranking-item:last-child {
+            border-bottom: none;
+        }
+        .rank-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            width: 40px;
+        }
+        .item-name {
+            flex: 1;
+            font-size: 1.1rem;
+        }
+        .admin-only {
+            display: none;
+        }
+        body.admin-mode .admin-only {
+            display: inline-flex;
+        }
+        button {
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid #555;
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button:hover {
+            background: #333;
+        }
+        button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: #000;
+            border: none;
+            font-weight: bold;
+        }
+        .btn-primary:hover {
+            background: #9965f4;
+        }
+        .btn-danger {
+            background: var(--danger);
+            color: #000;
+            border: none;
+        }
+        .btn-danger:hover {
+            background: #b55364;
+        }
+        .controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .add-btn-wrapper {
+            margin-top: 1rem;
+            text-align: right;
+        }
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        /* The fixed visible-but-subtle login button */
+        .admin-trigger {
+            display: inline-block;
+            margin-top: 10px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            opacity: 0.4;
+            transition: opacity 0.2s;
+        }
+        .admin-trigger:hover {
+            opacity: 1;
+            text-decoration: underline;
+        }
+        body.admin-mode .admin-trigger {
+            display: none; /* Hide login button when already logged in */
+        }
+
+        #admin-bar {
+            background: #333;
+            padding: 1rem;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 2px solid var(--primary);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.5);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="admin-bar" class="admin-only">
+        <span style="font-weight: bold;">🔒 ADMIN MODE ACTIVE</span>
+        <button class="btn-primary" style="margin-left: 1.5rem;" onclick="addCategory()">+ New Category</button>
+        <button class="btn-primary" style="margin-left: 0.5rem;" onclick="exportHTML()">📥 Export Changes</button>
+        <button style="margin-left: 1.5rem;" onclick="exitAdmin()">Exit</button>
+    </div>
+
+    <header>
+        <h1>ShreyashRanksLive</h1>
+    </header>
+    
+    <main id="app">
+        </main>
+
+    <footer>
+        <p>&copy; 2026 ShreyashRanksLive. Updated regularly.</p>
+        <span class="admin-trigger" onclick="triggerAdmin()">🔒 Admin Login</span>
+    </footer>
+
+    <script id="app-data" type="application/json">
+        [
+            {
+                "id": "cat_1",
+                "title": "Top Valorant Players",
+                "items": ["TenZ", "Demon1", "Boaster", "Chronicle"]
+            },
+            {
+                "id": "cat_2",
+                "title": "Best Flankers (Invisible/Sneaky)",
+                "items": ["Leon", "Sombra", "Yoru"]
+            },
+            {
+                "id": "cat_3",
+                "title": "Toughest IB Physics Chapters",
+                "items": ["Electromagnetic Induction", "Quantum & Nuclear Physics", "Wave Phenomena", "Circuits"]
+            }
+        ]
+    </script>
+
+    <script>
+        let state = [];
+
+        function init() {
+            const dataElement = document.getElementById('app-data');
+            state = JSON.parse(dataElement.textContent);
+            render();
+        }
+
+        function render() {
+            const app = document.getElementById('app');
+            app.innerHTML = '';
+
+            state.forEach((category, catIndex) => {
+                const catDiv = document.createElement('div');
+                catDiv.className = 'category';
+                
+                const titleWrap = document.createElement('h2');
+                titleWrap.innerHTML = `
+                    <span>${category.title}</span>
+                    <div class="admin-only controls">
+                        <button onclick="editCategory(${catIndex})">Edit Title</button>
+                        <button class="btn-danger" onclick="deleteCategory(${catIndex})">Delete</button>
+                    </div>
+                `;
+                catDiv.appendChild(titleWrap);
+
+                const ul = document.createElement('ul');
+                ul.className = 'ranking-list';
+
+                category.items.forEach((item, itemIndex) => {
+                    const li = document.createElement('li');
+                    li.className = 'ranking-item';
+                    
+                    li.innerHTML = `
+                        <div class="rank-number">#${itemIndex + 1}</div>
+                        <div class="item-name">${item}</div>
+                        <div class="admin-only controls">
+                            <button onclick="moveItem(${catIndex}, ${itemIndex}, -1)" ${itemIndex === 0 ? 'disabled' : ''}>▲</button>
+                            <button onclick="moveItem(${catIndex}, ${itemIndex}, 1)" ${itemIndex === category.items.length - 1 ? 'disabled' : ''}>▼</button>
+                            <button onclick="editItem(${catIndex}, ${itemIndex})">Edit</button>
+                            <button class="btn-danger" onclick="deleteItem(${catIndex}, ${itemIndex})">✕</button>
+                        </div>
+                    `;
+                    ul.appendChild(li);
+                });
+
+                catDiv.appendChild(ul);
+
+                const addWrap = document.createElement('div');
+                addWrap.className = 'admin-only add-btn-wrapper';
+                addWrap.innerHTML = `<button class="btn-primary" onclick="addItem(${catIndex})">+ Add Person</button>`;
+                catDiv.appendChild(addWrap);
+
+                app.appendChild(catDiv);
+            });
+        }
+
+        function moveItem(catIndex, itemIndex, direction) {
+            const items = state[catIndex].items;
+            if (itemIndex + direction < 0 || itemIndex + direction >= items.length) return;
+            
+            const temp = items[itemIndex];
+            items[itemIndex] = items[itemIndex + direction];
+            items[itemIndex + direction] = temp;
+            render();
+        }
+
+        function addItem(catIndex) {
+            const name = prompt('Enter name to add to ' + state[catIndex].title + ':');
+            if (name && name.trim() !== '') {
+                state[catIndex].items.push(name.trim());
+                render();
+            }
+        }
+
+        function editItem(catIndex, itemIndex) {
+            const currentName = state[catIndex].items[itemIndex];
+            const newName = prompt('Edit name:', currentName);
+            if (newName && newName.trim() !== '') {
+                state[catIndex].items[itemIndex] = newName.trim();
+                render();
+            }
+        }
+
+        function deleteItem(catIndex, itemIndex) {
+            if (confirm('Are you sure you want to remove this entry?')) {
+                state[catIndex].items.splice(itemIndex, 1);
+                render();
+            }
+        }
+
+        function addCategory() {
+            const title = prompt('Enter new ranking category title:');
+            if (title && title.trim() !== '') {
+                state.push({
+                    id: 'cat_' + Date.now(),
+                    title: title.trim(),
+                    items: []
+                });
+                render();
+            }
+        }
+
+        function editCategory(catIndex) {
+            const currentTitle = state[catIndex].title;
+            const newTitle = prompt('Edit category title:', currentTitle);
+            if (newTitle && newTitle.trim() !== '') {
+                state[catIndex].title = newTitle.trim();
+                render();
+            }
+        }
+
+        function deleteCategory(catIndex) {
+            if (confirm('Are you sure you want to delete this entire category?')) {
+                state.splice(catIndex, 1);
+                render();
+            }
+        }
+
+        function triggerAdmin() {
+            if (document.body.classList.contains('admin-mode')) return;
+            const pwd = prompt('Enter Admin Password:');
+            if (pwd === 'shreyash123') {
+                document.body.classList.add('admin-mode');
+            } else if (pwd !== null) {
+                alert('Access Denied.');
+            }
+        }
+
+        function exitAdmin() {
+            document.body.classList.remove('admin-mode');
+        }
+
+        function exportHTML() {
+            document.getElementById('app-data').textContent = JSON.stringify(state, null, 4);
+            const wasAdmin = document.body.classList.contains('admin-mode');
+            document.body.classList.remove('admin-mode');
+
+            const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+
+            if (wasAdmin) document.body.classList.add('admin-mode');
+
+            const blob = new Blob([htmlContent], { type: 'text/html' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'index.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(a.href);
+        }
+
+        init();
+    </script>
+</body>
+</html>
